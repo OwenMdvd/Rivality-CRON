@@ -1,0 +1,22 @@
+name: Cron Discover Matches
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  call-cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /api/cron/riot/discover-matches
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "BASE_URL secret is required";
+            exit 1;
+          fi
+          curl -X POST "$BASE_URL/api/cron/riot/discover-matches" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            --fail --show-error

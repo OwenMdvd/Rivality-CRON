@@ -1,0 +1,40 @@
+name: Rivality Cron Jobs
+
+on:
+  schedule:
+    - cron: "*/2 * * * *"   # toutes les 2 minutes
+  workflow_dispatch:        # permet de lancer à la main
+
+jobs:
+  run-crons:
+    runs-on: ubuntu-latest
+
+    env:
+      BASE_URL: ${{ secrets.BASE_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+
+    steps:
+      - name: Discover Riot new matches
+        run: |
+          curl -X POST "$BASE_URL/api/cron/riot/discover-matches" \
+            -H "x-cron-secret: $CRON_SECRET"
+
+      - name: Process Riot match queue
+        run: |
+          curl -X POST "$BASE_URL/api/cron/riot/process-queue" \
+            -H "x-cron-secret: $CRON_SECRET"
+
+      - name: Twitch stream polling
+        run: |
+          curl -X POST "$BASE_URL/api/cron/twitch/poll" \
+            -H "x-cron-secret: $CRON_SECRET"
+
+      - name: Take Riot rank snapshots
+        run: |
+          curl -X POST "$BASE_URL/api/cron/riot/rank-snapshots" \
+            -H "x-cron-secret: $CRON_SECRET"
+
+      - name: Update Riot tier cutoffs
+        run: |
+          curl -X POST "$BASE_URL/api/cron/riot/cutoffs" \
+            -H "x-cron-secret: $CRON_SECRET"

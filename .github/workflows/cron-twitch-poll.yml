@@ -1,0 +1,22 @@
+name: Cron Twitch Poll
+
+on:
+  schedule:
+    - cron: "*/2 * * * *"
+  workflow_dispatch:
+
+jobs:
+  call-cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /api/cron/twitch/poll
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "BASE_URL secret is required";
+            exit 1;
+          fi
+          curl -X POST "$BASE_URL/api/cron/twitch/poll" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            --fail --show-error
