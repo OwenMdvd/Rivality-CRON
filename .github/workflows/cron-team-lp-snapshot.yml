@@ -2,13 +2,25 @@ name: Cron Team LP Snapshot
 
 on:
   schedule:
-    - cron: "0 0 * * *"  # Every day at midnight UTC
+    - cron: "0 5 * * *" # Every day at 5:00 UTC (6h Paris / 00h New York in winter)
   workflow_dispatch:
 
 jobs:
   call-cron:
     runs-on: ubuntu-latest
     steps:
+      - name: POST /api/cron/daily-stats
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "BASE_URL secret is required";
+            exit 1;
+          fi
+          curl -X POST "$BASE_URL/api/cron/daily-stats" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            --fail --show-error
+
       - name: POST /api/cron/team-lp-snapshot
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
